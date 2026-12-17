@@ -163,7 +163,7 @@ class GigyaCronForm extends ConfigFormBase {
       '#title'         => $this->t('Region'),
       '#description'   => $this->t('Please select an AWS region relevant for your files.'),
       '#options'       => $this->aws_regions,
-      '#default_value' => array_key_exists($region, $this->aws_regions)
+      '#default_value' => array_key_exists($region ?? '', $this->aws_regions)
         ? $region : (!empty($region) ? 'other' : 'us-east-1'),
     ];
 
@@ -239,6 +239,12 @@ class GigyaCronForm extends ConfigFormBase {
     /* Check if the form has errors, if true we do not need to validate the user input because it has errors already. */
     parent::validateForm($form, $form_state);
     if ($form_state->getErrors()) {
+      return;
+    }
+
+    $jobFrequency = $this->getValue($form_state, 'jobFrequency');
+    if ($jobFrequency !== '' && !is_numeric($jobFrequency)) {
+      $form_state->setErrorByName('jobFrequency', $this->t('Job frequency must be a number of minutes.'));
       return;
     }
 
@@ -350,7 +356,8 @@ class GigyaCronForm extends ConfigFormBase {
     $config->set('gigya_user_deletion.enableJob', $this->getValue($form_state, 'enableJob'));
     $config->set('gigya_user_deletion.deletionType', $this->getValue($form_state, 'deletionType'));
 
-    $jobFrequency = $this->getValue($form_state, 'jobFrequency') * 60;
+    $jobFrequency = $this->getValue($form_state, 'jobFrequency');
+    $jobFrequency = ($jobFrequency === '') ? 0 : $jobFrequency * 60;
 
     if ($jobFrequency == 0) {
       $config->set('gigya_user_deletion.jobFrequency', '');

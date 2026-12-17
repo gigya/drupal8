@@ -3,8 +3,9 @@ type: module
 description: 'Allows permanently deleting users from Gigya and Drupal databases'
 package: Gigya
 configure: gigya.cron.form
-version: '1.9.3'
-core_version_requirement: ^8 || ^9 || ^10 || ^11
+version: '1.9.5'
+core_version_requirement: ^8 || ^9 || ^10 || ^11 || ^12
+php: 8.3
 dependencies:
   - gigya
   - gigya_raas

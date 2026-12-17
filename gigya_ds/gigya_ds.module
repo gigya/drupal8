@@ -121,13 +121,14 @@ function _gigya_ds_process_mapping($json) {
 function _gigya_ds_create_query($gigya_keyed, $uid) {
 
   $types = array();
+  $dsFields = [];
   foreach ($gigya_keyed as $key => $value) {
     if (strpos($key, 'ds.') === 0) {
       $keyArray = explode('.', $key, 3);
       $type = $keyArray[1];
       $fieldName = $keyArray[2];
       $oids = _gigya_ds_extract_oids($value);
-      if (NULL == $types[$type]) {
+      if (empty($types[$type])) {
         $types[$type] = $oids;
       }
       else {

@@ -24,6 +24,7 @@ sites/all/themes/README.txt
 # Ignore everything but the "sites" folder ( for non core developer )
 .htaccess
 web.config
+.DS_Store
 authorize.php
 cron.php
 index.php

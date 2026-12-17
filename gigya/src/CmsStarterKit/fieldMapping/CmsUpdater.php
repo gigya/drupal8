@@ -2,12 +2,12 @@
 
 namespace Drupal\gigya\CmsStarterKit\fieldMapping;
 
-use Drupal\gigya\CmsStarterKit\User\GigyaUser as GigyaUserAlias;
+use Drupal\gigya\CmsStarterKit\user\GigyaUser as GigyaUserAlias;
 
 abstract class CmsUpdater {
 
   /**
-   * @var \Drupal\gigya\CmsStarterKit\User\GigyaUser
+   * @var \Drupal\gigya\CmsStarterKit\user\GigyaUser
    */
   private $gigyaUser;
 
@@ -20,7 +20,7 @@ private $gigyaMapping;
   /**
    * CmsUpdater constructor.
    *
-   * @param \Drupal\gigya\CmsStarterKit\User\GigyaUser $gigyaAccount
+   * @param \Drupal\gigya\CmsStarterKit\user\GigyaUser $gigyaAccount
    * @param string $mappingFilePath
    */
   public function __construct(GigyaUserAlias $gigyaAccount, string $mappingFilePath) {
@@ -85,7 +85,7 @@ private $gigyaMapping;
   /**
    * @param $path
    *
-   * @return \Drupal\gigya\CmsStarterKit\User\GigyaUser|null|string
+   * @return \Drupal\gigya\CmsStarterKit\user\GigyaUser|null|string
    */
   public function getValueFromGigyaAccount($path) {
     $userData = $this->getGigyaUser();
@@ -140,7 +140,7 @@ private $gigyaMapping;
   }
 
   /**
-   * @return \Drupal\gigya\CmsStarterKit\User\GigyaUser
+   * @return \Drupal\gigya\CmsStarterKit\user\GigyaUser
    */
   public function getGigyaUser() {
     return $this->gigyaUser;

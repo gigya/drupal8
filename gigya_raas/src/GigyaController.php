@@ -62,7 +62,7 @@ class GigyaController extends ControllerBase {
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function gigyaRaasProfileAjax(Request $request): AjaxResponse {
-    $gigya_data          = $request->get('gigyaData');
+    $gigya_data          = $this->requestValue($request, 'gigyaData');
     $is_dummy_email_used = \Drupal::config('gigya_raas.settings')
       ->get('gigya_raas.should_use_dummy_email');
 
@@ -70,9 +70,12 @@ class GigyaController extends ControllerBase {
       $signature = $gigya_data['id_token'];
     }
     else {
-      $signature = $gigya_data['UIDSignature'];
+      $signature = $gigya_data['UIDSignature'] ?? NULL;
     }
-    $gigyaUser = $this->helper->validateAndFetchRaasUser($gigya_data['UID'], $signature, $gigya_data['signatureTimestamp']);
+    if (!is_string($gigya_data['UID'] ?? NULL) || !is_string($signature)) {
+      return new AjaxResponse();
+    }
+    $gigyaUser = $this->helper->validateAndFetchRaasUser($gigya_data['UID'], $signature, $gigya_data['signatureTimestamp'] ?? NULL);
     if ($gigyaUser) {
       if ($user = $this->helper->getDrupalUserByGigyaUid($gigyaUser->getUID())) {
         if ($unique_email = $this->helper->checkEmailsUniqueness($gigyaUser, $user->id())) {
@@ -123,19 +126,19 @@ class GigyaController extends ControllerBase {
    * @throws \Drupal\Core\Entity\EntityStorageException
    */
   public function gigyaRaasLoginAjax(Request $request) {
-    $should_validate_session = $request->get('is_session_validation_process');
+    $should_validate_session = $this->requestValue($request, 'is_session_validation_process');
     if (\Drupal::currentUser()
       ->isAnonymous() || $should_validate_session) {
 
       global $raas_login;
       $err_msg       = FALSE;
-      $sig_timestamp = $request->get('sig_timestamp');
-      $guid          = $request->get('uid');
-      $uid_sig       = $request->get('uid_sig');
-      $id_token      = $request->get('id_token');
+      $sig_timestamp = $this->requestValue($request, 'sig_timestamp');
+      $guid          = $this->requestValue($request, 'uid');
+      $uid_sig       = $this->requestValue($request, 'uid_sig');
+      $id_token      = $this->requestValue($request, 'id_token');
 
       if (!$should_validate_session) {
-        $session_type = ($request->get('remember') == 'true') ? 'remember_me' : 'regular';
+        $session_type = ($this->requestValue($request, 'remember') == 'true') ? 'remember_me' : 'regular';
       }
 
       $login_redirect = \Drupal::config('gigya_raas.settings')
@@ -163,6 +166,9 @@ class GigyaController extends ControllerBase {
       $auth_mode = \Drupal::config('gigya.settings')
         ->get('gigya.gigya_auth_mode') ?? 'user_secret';
       $signature = ($auth_mode == 'user_rsa') ? $id_token : $uid_sig;
+      if (!is_string($guid) || !is_string($signature)) {
+        return $response;
+      }
       /** @var \Drupal\gigya\CmsStarterKit\user\GigyaUser $gigyaUser */
       $gigyaUser = $this->helper->validateAndFetchRaasUser($guid, $signature, $sig_timestamp);
       if ($gigyaUser) {
@@ -590,6 +596,25 @@ class GigyaController extends ControllerBase {
     return new AjaxResponse();
   }
 
+
+  /**
+   * Reads a request parameter the way Request::get() did before Symfony 8.
+   *
+   *
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   * @param string $key
+   *
+   * @return mixed
+   */
+  private function requestValue(Request $request, string $key): mixed {
+    foreach ([$request->attributes, $request->query, $request->request] as $bag) {
+      if ($bag->has($key)) {
+        return $bag->all()[$key];
+      }
+    }
+    return NULL;
+  }
+  
   /**
    * @param $request
    * @param $login

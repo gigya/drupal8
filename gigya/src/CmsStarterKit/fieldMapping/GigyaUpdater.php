@@ -203,7 +203,7 @@ abstract class GigyaUpdater {
         return (string) $val;
 
       break;
-      case "long";
+      case "long":
       case "int":
         return (int) $val;
 

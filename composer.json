@@ -3,7 +3,7 @@
   "type": "drupal-module",
   "description": "Gigya Drupal module",
   "license": "GPL-2.0-or-later",
-  "version": "1.9.3",
+  "version": "1.9.5",
   "authors": [
     {
       "name": "Yuval Perelman",
@@ -16,8 +16,9 @@
   ],
   "minimum-stability": "dev",
   "require": {
+    "php": ">=8.3",
     "ext-json": "*",
     "ext-openssl": "*",
-    "gigya/php-sdk": "~3.0.0"
+    "gigya/php-sdk": "~3.1.0"
   }
 }

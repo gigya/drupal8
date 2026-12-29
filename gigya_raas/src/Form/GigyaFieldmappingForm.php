@@ -132,13 +132,6 @@ class GigyaFieldmappingForm extends ConfigFormBase {
       $this->raas_helper = new GigyaRaasHelper();
     }
 
-    if ($helper == NULL) {
-      $this->api_helper = new GigyaHelper();
-    }
-    else {
-      $this->api_helper = $helper;
-    }
-
     /* Field mapping */
 
     $fieldmapping_config         = $form_state->getValue('gigya_fieldmapping_config');
